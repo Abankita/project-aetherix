@@ -1,3 +1,5 @@
+import { FireFeatureCollection, WatershedFeatureCollection } from '@/types/geospatial';
+
 export interface RasterLayer {
   id: string;
   fire: 'timber' | 'plaskett';
@@ -45,11 +47,13 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 export const aetherixApi = {
+  boundary: (fire: string) => getJson<FireFeatureCollection>(`/api/vectors/${fire}/boundary`),
   layers: (fire: string) => getJson<{ fire: string; layers: RasterLayer[]; categories: Record<string, RasterLayer[]> }>(`/api/layers?fire=${fire}`),
   summary: (fire: string) => getJson<FireSummary>(`/api/fires/${fire}/summary`),
   comparison: () => getJson<{ fires: Record<string, string | number>[]; note: string }>('/api/comparison'),
   timeseries: (fire: string) => getJson<{ fire: string; observations: Record<string, unknown>[]; date_fields_available: boolean; nisar_status: string }>(`/api/timeseries/${fire}`),
   watersheds: (fire: string) => getJson<{ type: 'FeatureCollection'; features: Array<{ properties: Record<string, unknown> }> }>(`/api/vectors/${fire}/watersheds`),
+  watershedBoundaries: (fire: string) => getJson<WatershedFeatureCollection>(`/api/vectors/${fire}/watersheds`),
   tileTemplate: (layer: RasterLayer, bands?: number[], options?: { baseUrl?: string; hillshade?: boolean }) => {
     const rgb = bands || (layer.band_count >= 9 ? [3, 2, 1] : undefined);
     const query = new URLSearchParams();

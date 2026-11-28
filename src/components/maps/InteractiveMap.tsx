@@ -129,21 +129,18 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       // 1. Fire Perimeters GeoJSON
       if (!cachedFireGeoJson) {
         try {
-          const [timberRes, plaskettRes] = await Promise.all([
-            fetch('/api/vectors/timber/boundary'),
-            fetch('/api/vectors/plaskett/boundary'),
+          const collections = await Promise.all([
+            aetherixApi.boundary('timber'),
+            aetherixApi.boundary('plaskett'),
           ]);
-          if (timberRes.ok && plaskettRes.ok) {
-            const collections = await Promise.all([timberRes.json(), plaskettRes.json()]);
-            cachedFireGeoJson = {
-              type: 'FeatureCollection',
-              features: collections.flatMap((collection: any, index: number) =>
-                (collection.features || []).map((feature: any) => ({
-                  ...feature,
-                  properties: { ...feature.properties, id: index === 0 ? 'timber' : 'plaskett' },
-                }))),
-            };
-          }
+          cachedFireGeoJson = {
+            type: 'FeatureCollection',
+            features: collections.flatMap((collection, index) =>
+              collection.features.map((feature) => ({
+                ...feature,
+                properties: { ...feature.properties, id: index === 0 ? 'timber' : 'plaskett' },
+              }))),
+          };
         } catch (error) {
           console.warn('Processed fire boundaries unavailable:', error);
         }
@@ -203,21 +200,18 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       // 2. HUC-12 Watersheds GeoJSON
       if (!cachedHucGeoJson) {
         try {
-          const [timberRes, plaskettRes] = await Promise.all([
-            fetch('/api/vectors/timber/watersheds'),
-            fetch('/api/vectors/plaskett/watersheds'),
+          const collections = await Promise.all([
+            aetherixApi.watershedBoundaries('timber'),
+            aetherixApi.watershedBoundaries('plaskett'),
           ]);
-          if (timberRes.ok && plaskettRes.ok) {
-            const collections = await Promise.all([timberRes.json(), plaskettRes.json()]);
-            cachedHucGeoJson = {
-              type: 'FeatureCollection',
-              features: collections.flatMap((collection: any, index: number) =>
-                (collection.features || []).map((feature: any) => ({
-                  ...feature,
-                  properties: { ...feature.properties, fire_id: index === 0 ? 'timber' : 'plaskett' },
-                }))),
-            };
-          }
+          cachedHucGeoJson = {
+            type: 'FeatureCollection',
+            features: collections.flatMap((collection, index) =>
+              collection.features.map((feature) => ({
+                ...feature,
+                properties: { ...feature.properties, fire_id: index === 0 ? 'timber' : 'plaskett' },
+              }))),
+          };
         } catch (error) {
           console.warn('Processed watershed boundaries unavailable:', error);
         }
