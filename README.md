@@ -117,7 +117,6 @@ The project uses **USGS HUC-12 watershed boundaries** to identify and analyse wa
 
 Terrain analysis supports elevation and slope summaries, including mean watershed elevation, mean slope and the percentage of watershed area with slope greater than 30 degrees.
 
-**Elevation dataset clarification:** The supplied technical processing handover identifies `USGS/SRTMGL1_003` (approximately 30 m) for DEM and slope processing. This README therefore does not describe the current workflow as USGS 3DEP LiDAR. If the implemented processing pipeline has since been changed to 3DEP, update this section and the data-source metadata to match the actual input rasters before describing them as LiDAR-derived.
 
 ### Optical–radar comparison
 
